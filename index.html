@@ -44,6 +44,29 @@ body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--tx);font-si
 .brd:hover{background:#f5d0d0}
 .page{padding:22px 28px;flex:1}
 .sec{display:none}.sec.on{display:block}
+/* ===== AGENDA ===== */
+.ag-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ag-ttl{font-size:16px;font-weight:700;min-width:150px;text-transform:capitalize}
+.ag-nav{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--bor2);border-radius:var(--rs);background:var(--sur);cursor:pointer;color:var(--tx2);font-size:13px}
+.ag-nav:hover{background:var(--bg)}
+.ag-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.ag-wk div{font-size:11px;font-weight:600;color:var(--tx3);text-align:center;text-transform:uppercase}
+.ag-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ag-cell{background:var(--sur);border:1px solid var(--bor2);border-radius:var(--rs);min-height:92px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.ag-cell:hover{border-color:var(--nv)}
+.ag-cell.out{opacity:0.35;cursor:default}
+.ag-cell.hoje{border:2px solid var(--nv);background:#F4F6FC}
+.ag-dnum{font-size:11px;font-weight:700;color:var(--tx2)}
+.ag-cell.hoje .ag-dnum{color:var(--nv)}
+.ag-ev{font-size:10px;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;cursor:pointer}
+.ag-ev.t-Reunião{background:#E4EAFB;color:#3A52A0}
+.ag-ev.t-Ligação{background:var(--tll);color:var(--tl)}
+.ag-ev.t-Visita{background:var(--aml);color:var(--am)}
+.ag-ev.t-Prazo{background:var(--rdl);color:var(--rd)}
+.ag-ev.t-Outro{background:#EEF0F4;color:var(--tx2)}
+.ag-ev.t-tar{background:#EEF0F4;color:var(--tx3);border:1px dashed var(--bor2)}
+.ag-mais{font-size:10px;color:var(--tx3);font-weight:600}
+@media(max-width:768px){.ag-cell{min-height:64px;padding:3px}.ag-ev{font-size:9px;padding:1px 3px}}
 .mts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .mc{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
 .ml{font-size:11px;color:var(--tx3);font-weight:500;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
@@ -266,6 +289,9 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
     <button class="ni" onclick="go('tarefas',this)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> Tarefas
     </button>
+    <button class="ni" onclick="go('agenda',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg> Agenda
+    </button>
     <div class="ns">Análise</div>
     <button class="ni" onclick="go('relatorios',this)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9h3v11H5zm5-5h3v16h-3zm5 8h3v8h-3z"/></svg> Relatórios
@@ -286,6 +312,7 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
   <div class="topbar">
     <div class="pt" id="ptitle">Funil de Vendas</div>
     <div class="tright">
+      <button onclick="atualizarDados(this)" title="Recarregar dados da nuvem" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--bor2);border-radius:var(--rs);font-size:12px;font-weight:500;font-family:inherit;color:var(--tx);background:var(--sur);cursor:pointer"><i class="fa-solid fa-rotate"></i> Atualizar</button>
       <span id="api-badge" onclick="toggleCfg()" style="font-size:11px;padding:3px 10px;border-radius:4px;cursor:pointer;font-weight:500;background:var(--aml);color:var(--am)">Configure Groq</span>
       <label style="font-size:12px;color:var(--tx2);font-weight:500">Mês:</label>
       <select id="sel-mes" onchange="renderAll()" style="padding:6px 10px;border:1px solid var(--bor2);border-radius:var(--rs);font-size:12px;font-family:inherit;color:var(--tx);background:var(--sur);outline:none;cursor:pointer">
@@ -357,6 +384,30 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
       </div>
     </div>
 
+    <div id="s-agenda" class="sec">
+      <div class="ag-hdr">
+        <button class="ag-nav" onclick="agNav(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="ag-ttl" id="ag-ttl"></div>
+        <button class="ag-nav" onclick="agNav(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        <button class="btn" onclick="agHoje()" style="font-size:12px">Hoje</button>
+        <div style="flex:1"></div>
+        <label style="font-size:12px;color:var(--tx2);font-weight:500">Vendedor:</label>
+        <select id="ag-resp" onchange="renderAgenda()" style="padding:6px 10px;border:1px solid var(--bor2);border-radius:var(--rs);font-size:12px;font-family:inherit;color:var(--tx);background:var(--sur);outline:none;cursor:pointer">
+          <option value="">Todos</option>
+        </select>
+        <button class="btn bp" onclick="openComp(null,null)"><i class="fa-solid fa-plus"></i> Novo compromisso</button>
+      </div>
+      <div class="ag-wk"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+      <div class="ag-grid" id="ag-grid"></div>
+      <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;font-size:11px;color:var(--tx3)">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#E4EAFB;margin-right:4px"></span>Reunião</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tll);margin-right:4px"></span>Ligação</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--aml);margin-right:4px"></span>Visita</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--rdl);margin-right:4px"></span>Prazo</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#EEF0F4;border:1px dashed var(--bor2);margin-right:4px"></span>Tarefa</span>
+      </div>
+    </div>
+
     <div id="s-relatorios" class="sec">
       <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
         <button class="btn bp" onclick="genReport('mensal')"><i class="fa-solid fa-magic"></i> Relatório mensal com IA</button>
@@ -405,6 +456,7 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
   </div>
   <div class="fg"><label>Próximo passo</label><input id="deal-passo" placeholder="Ex: Enviar proposta..."></div>
   <div class="fg"><label>Status/Tag</label><select id="deal-tag"><option>Alta prioridade</option><option>Média prioridade</option><option>Novo lead</option><option>Indicação</option><option>Aguardando</option><option>Em análise</option><option>Proposta enviada</option><option>Reunião marcada</option><option>Contrato em revisão</option><option>Assinatura pendente</option></select></div>
+  <div class="fg"><label>Informações complementares</label><textarea id="deal-obs" placeholder="Observações sobre o cliente..."></textarea></div>
   <div class="mf">
     <button class="btn brd" id="deal-del" onclick="deleteDeal()" style="display:none"><i class="fa-solid fa-trash"></i> Excluir</button>
     <div class="mfr"><button class="btn" onclick="closeM('m-deal')">Cancelar</button><button class="btn bp" onclick="saveDeal()"><i class="fa-solid fa-check"></i> Salvar</button></div>
@@ -432,7 +484,7 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
     <div class="fg"><label>Mês de entrada</label><select id="emp-mes"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div>
     <div class="fg"><label>Ano</label><select id="emp-ano"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div>
   </div>
-  <div class="fg"><label>Observações</label><textarea id="emp-obs" placeholder="Notas..."></textarea></div>
+  <div class="fg"><label>Informações complementares</label><textarea id="emp-obs" placeholder="Observações sobre o cliente..."></textarea></div>
   <div class="mf">
     <button class="btn brd" id="emp-del" onclick="deleteEmpresa()" style="display:none"><i class="fa-solid fa-trash"></i> Excluir</button>
     <div class="mfr"><button class="btn" onclick="closeM('m-emp')">Cancelar</button><button class="btn bp" onclick="saveEmpresa()"><i class="fa-solid fa-check"></i> Salvar</button></div>
@@ -452,6 +504,23 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
   <div class="mf">
     <button class="btn brd" id="tar-del" onclick="deleteTarefa()" style="display:none"><i class="fa-solid fa-trash"></i> Excluir</button>
     <div class="mfr"><button class="btn" onclick="closeM('m-tar')">Cancelar</button><button class="btn bp" onclick="saveTarefa()"><i class="fa-solid fa-check"></i> Salvar</button></div>
+  </div>
+</div></div>
+
+<!-- MODAL COMPROMISSO -->
+<div class="modal-ov" id="m-comp"><div class="modal">
+  <div class="mhdr"><h3 id="comp-ttl">Novo compromisso</h3><button onclick="closeM('m-comp')" style="border:none;background:none;cursor:pointer;font-size:20px;color:var(--tx3)">&times;</button></div>
+  <input type="hidden" id="comp-id">
+  <div class="fg"><label>Título *</label><input id="comp-titulo" placeholder="Ex: Reunião com cliente X"></div>
+  <div class="fr"><div class="fg"><label>Data *</label><input type="date" id="comp-data"></div>
+    <div class="fg"><label>Hora</label><input type="time" id="comp-hora"></div></div>
+  <div class="fr"><div class="fg"><label>Tipo</label><select id="comp-tipo"><option>Reunião</option><option>Ligação</option><option>Visita</option><option>Prazo</option><option>Outro</option></select></div>
+    <div class="fg"><label>Vendedor *</label><input id="comp-resp" placeholder="Seu nome"></div></div>
+  <div class="fg"><label>Empresa / Cliente</label><input id="comp-emp" placeholder="Nome da empresa (opcional)"></div>
+  <div class="fg"><label>Informações complementares</label><textarea id="comp-obs" placeholder="Observações..."></textarea></div>
+  <div class="mf">
+    <button class="btn brd" id="comp-del" onclick="deleteComp()" style="display:none"><i class="fa-solid fa-trash"></i> Excluir</button>
+    <div class="mfr"><button class="btn" onclick="closeM('m-comp')">Cancelar</button><button class="btn bp" onclick="saveComp()"><i class="fa-solid fa-check"></i> Salvar</button></div>
   </div>
 </div></div>
 
@@ -487,7 +556,8 @@ var ETAPAS = ["Prospecção","Qualificação","Proposta","Negociação","Fechame
 var TAG_CLS = {"Alta prioridade":"tn","Média prioridade":"ta","Novo lead":"tt","Indicação":"tb","Aguardando":"tb","Em análise":"ta","Proposta enviada":"tt","Reunião marcada":"tn","Contrato em revisão":"tn","Assinatura pendente":"tt"};
 var SYS = "Você é o assistente de vendas da KBM Auditoria e Contabilidade. Responda em português do Brasil, de forma concisa e profissional.";
 
-var deals = [], empresas = [], tarefas = [];
+var deals = [], empresas = [], tarefas = [], agenda = [];
+var agM = new Date().getMonth(), agA = new Date().getFullYear();
 
 // ===== SUPABASE =====
 function supaHeaders() {
@@ -524,13 +594,24 @@ async function sbDelete(table, id) {
   } catch(e) {}
 }
 
+async function atualizarDados(btn) {
+  var ic = btn ? btn.querySelector("i") : null;
+  if(ic) ic.classList.add("fa-spin");
+  if(btn) btn.disabled = true;
+  await loadAll();
+  if(ic) ic.classList.remove("fa-spin");
+  if(btn) btn.disabled = false;
+  toast("Dados atualizados!");
+}
+
 async function loadAll() {
   setSyncStatus(false, "Carregando...");
   try {
-    var results = await Promise.all([sbLoad("deals"), sbLoad("empresas"), sbLoad("tarefas")]);
+    var results = await Promise.all([sbLoad("deals"), sbLoad("empresas"), sbLoad("tarefas"), sbLoad("agenda").catch(function(){ return []; })]);
     deals = results[0];
     empresas = results[1];
     tarefas = results[2];
+    agenda = results[3];
     setSyncStatus(true, "Sincronizado · Supabase ✓");
   } catch(e) {
     setSyncStatus(false, "Erro: " + e.message);
@@ -557,7 +638,108 @@ function filtrar(arr) {
   return arr.filter(function(x) { return m===0 ? x.ano===a : x.mes===m && x.ano===a; });
 }
 
-function renderAll() { renderFunil(); renderEmpresas(); renderTarefas(); renderRelatorios(); }
+function renderAll() { renderFunil(); renderEmpresas(); renderTarefas(); renderRelatorios(); renderAgenda(); }
+
+// ===== AGENDA =====
+var AG_MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function agNav(d) { agM += d; if(agM<0){agM=11;agA--;} if(agM>11){agM=0;agA++;} renderAgenda(); }
+function agHoje() { agM = new Date().getMonth(); agA = new Date().getFullYear(); renderAgenda(); }
+function agDS(y,m,d) { return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
+
+function renderAgenda() {
+  var grid = document.getElementById("ag-grid");
+  if(!grid) return;
+  document.getElementById("ag-ttl").textContent = AG_MESES[agM]+" "+agA;
+
+  // filtro de vendedor
+  var sel = document.getElementById("ag-resp");
+  var atual = sel.value;
+  var resps = {};
+  agenda.forEach(function(c){ if(c.resp) resps[c.resp]=1; });
+  var meu = localStorage.getItem("kbm_resp"); if(meu) resps[meu]=1;
+  var opts = "<option value=''>Todos</option>";
+  Object.keys(resps).sort().forEach(function(r){ opts += "<option"+(r===atual?" selected":"")+">"+r+"</option>"; });
+  sel.innerHTML = opts;
+  var fResp = sel.value;
+
+  var hoje = new Date();
+  var hojeStr = agDS(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  var primDia = new Date(agA, agM, 1).getDay();
+  var diasMes = new Date(agA, agM+1, 0).getDate();
+  var html = "";
+  for(var i=0;i<primDia;i++) html += "<div class='ag-cell out'></div>";
+  for(var d=1; d<=diasMes; d++) {
+    var ds = agDS(agA, agM, d);
+    var evs = agenda.filter(function(c){ return c.data===ds && (!fResp || c.resp===fResp); })
+      .sort(function(a,b){ return (a.hora||"99").localeCompare(b.hora||"99"); });
+    var tars = tarefas.filter(function(t){ return t.data===ds && !t.done; });
+    var itens = "";
+    var mostrar = evs.slice(0,3);
+    mostrar.forEach(function(c){
+      itens += "<div class='ag-ev t-"+(c.tipo||"Outro")+"' onclick=\"event.stopPropagation();openComp('"+c.id+"',null)\" title=\""+(c.titulo||"").replace(/"/g,"&quot;")+(c.emp?" · "+c.emp.replace(/"/g,"&quot;"):"")+"\">"+(c.hora?c.hora+" ":"")+c.titulo+"</div>";
+    });
+    var extras = evs.length-3;
+    var tarMax = Math.max(0, 3-mostrar.length);
+    tars.slice(0,tarMax).forEach(function(t){
+      itens += "<div class='ag-ev t-tar' onclick=\"event.stopPropagation();openTarefa('"+t.id+"')\" title=\""+(t.desc||"").replace(/"/g,"&quot;")+"\"><i class='fa-solid fa-check' style='font-size:8px'></i> "+t.desc+"</div>";
+    });
+    var extraT = Math.max(0, tars.length-tarMax);
+    if(extras>0 || extraT>0) itens += "<div class='ag-mais'>+"+(Math.max(extras,0)+extraT)+" mais</div>";
+    html += "<div class='ag-cell"+(ds===hojeStr?" hoje":"")+"' onclick=\"openComp(null,'"+ds+"')\"><div class='ag-dnum'>"+d+"</div>"+itens+"</div>";
+  }
+  grid.innerHTML = html;
+}
+
+function openComp(id, dataStr) {
+  var c = id ? agenda.find(function(x){ return x.id===id; }) : null;
+  document.getElementById("comp-ttl").textContent = c ? "Editar compromisso" : "Novo compromisso";
+  document.getElementById("comp-id").value = c?c.id:"";
+  document.getElementById("comp-titulo").value = c?c.titulo:"";
+  document.getElementById("comp-data").value = c?c.data:(dataStr||agDS(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
+  document.getElementById("comp-hora").value = c?(c.hora||""):"";
+  document.getElementById("comp-tipo").value = c?(c.tipo||"Reunião"):"Reunião";
+  document.getElementById("comp-resp").value = c?(c.resp||""):(localStorage.getItem("kbm_resp")||"");
+  document.getElementById("comp-emp").value = c?(c.emp||""):"";
+  document.getElementById("comp-obs").value = c?(c.obs||""):"";
+  document.getElementById("comp-del").style.display = c?"inline-flex":"none";
+  openM("m-comp");
+}
+
+async function saveComp() {
+  var titulo = document.getElementById("comp-titulo").value.trim();
+  if(!titulo) { toast("Informe o título!"); return; }
+  var data = document.getElementById("comp-data").value;
+  if(!data) { toast("Informe a data!"); return; }
+  var resp = document.getElementById("comp-resp").value.trim();
+  if(!resp) { toast("Informe o vendedor!"); return; }
+  localStorage.setItem("kbm_resp", resp);
+  var id = document.getElementById("comp-id").value;
+  var obj = {
+    id: id||uid(), titulo: titulo, data: data,
+    hora: document.getElementById("comp-hora").value,
+    tipo: document.getElementById("comp-tipo").value,
+    resp: resp, emp: document.getElementById("comp-emp").value.trim(),
+    obs: document.getElementById("comp-obs").value.trim()
+  };
+  setSyncStatus(false,"Salvando...");
+  await sbUpsert("agenda", obj);
+  if(id) { var i=agenda.findIndex(function(x){ return x.id===id; }); if(i>=0) agenda[i]=obj; else agenda.push(obj); }
+  else agenda.push(obj);
+  setSyncStatus(true,"Sincronizado · Supabase");
+  var pd = new Date(data+"T00:00:00"); agM = pd.getMonth(); agA = pd.getFullYear();
+  closeM("m-comp"); renderAgenda(); toast(id?"Compromisso atualizado!":"Compromisso salvo!");
+}
+
+function deleteComp() {
+  var id = document.getElementById("comp-id").value;
+  if(id && confirm("Excluir este compromisso?")) {
+    setSyncStatus(false,"Excluindo...");
+    sbDelete("agenda",id).then(function(){ setSyncStatus(true,"Sincronizado · Supabase"); });
+    agenda = agenda.filter(function(x){ return x.id!==id; });
+    renderAgenda(); toast("Excluído.");
+  }
+  closeM("m-comp");
+}
 
 // ===== FUNIL =====
 function renderFunil() {
@@ -716,6 +898,7 @@ function openDeal(id) {
   document.getElementById("deal-ano").value = d?d.ano:getA();
   document.getElementById("deal-passo").value = d?(d.passo||""):"";
   document.getElementById("deal-tag").value = d?d.tag:"Alta prioridade";
+  document.getElementById("deal-obs").value = d?(d.obs||""):"";
   document.getElementById("deal-del").style.display = d?"inline-flex":"none";
   openM("m-deal");
 }
@@ -735,7 +918,8 @@ async function saveDeal() {
     mes: parseInt(document.getElementById("deal-mes").value),
     ano: parseInt(document.getElementById("deal-ano").value),
     passo: document.getElementById("deal-passo").value.trim(),
-    tag: document.getElementById("deal-tag").value
+    tag: document.getElementById("deal-tag").value,
+    obs: document.getElementById("deal-obs").value.trim()
   };
   setSyncStatus(false, "Salvando...");
   await sbUpsert("deals", obj);
@@ -873,7 +1057,7 @@ function go(id, btn) {
   document.querySelectorAll(".sec").forEach(function(s){ s.classList.remove("on"); });
   document.querySelectorAll(".ni").forEach(function(b){ b.classList.remove("on"); });
   document.getElementById("s-"+id).classList.add("on");
-  var titles={funil:"Funil de Vendas",empresas:"Empresas e Contatos",tarefas:"Tarefas e Follow-ups",relatorios:"Relatórios e Análises"};
+  var titles={funil:"Funil de Vendas",empresas:"Empresas e Contatos",tarefas:"Tarefas e Follow-ups",agenda:"Agenda do Vendedor",relatorios:"Relatórios e Análises"};
   document.getElementById("ptitle").textContent=titles[id]||"";
   if(btn) btn.classList.add("on");
 }
